@@ -8,7 +8,7 @@ export const thistle = `<path d="${BLOOM}${BULB}${LEAF}M60 113C70 112 76 106 87 
 
 // Each copy needs its own gradient ids: browsers will not borrow one from a closed dialog.
 let uid = 0;
-export const crest = (cls = 'crest', k = ++uid) => `<svg class="${cls}" viewBox="0 -12 220 208" role="img" aria-label="House crest: a thistle with a flame for a flower, over a crossed needle and wand. The motto reads Errorem Lege.">
+export const crest = (cls = 'crest', k = ++uid) => `<svg class="${cls}" viewBox="0 -12 220 208" role="img" aria-label="School crest: a thistle with a flame for a flower, over a crossed needle and wand. The motto reads Errorem Lege.">
   <defs>
     <linearGradient id="cr-g${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6a8"/><stop offset=".45" stop-color="#dba43a"/><stop offset="1" stop-color="#94651f"/></linearGradient>
     <linearGradient id="cr-r${k}"><stop offset="0" stop-color="#d9a441"/><stop offset=".5" stop-color="#fff0c4"/><stop offset="1" stop-color="#d9a441"/></linearGradient>
@@ -75,7 +75,7 @@ export const loop = `<svg class="loop" viewBox="0 0 340 340" role="img" aria-lab
   <g mask="url(#sew)"><circle cx="170" cy="170" r="115" fill="none" stroke="#e2b04a" stroke-width="4" stroke-dasharray="13 8" stroke-linecap="round"/>
   ${[45, 135, 225, 315].map(a => `<path transform="rotate(${a} 170 170) translate(170 55)" d="M-7-9L8 0-7 9" fill="none" stroke="#ffd98a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>
   <text x="170" y="166" class="again">and</text><text x="170" y="196" class="again">again</text>
-  ${node(170, 55, 'Prompt', 'incantation', 0)}${node(285, 170, 'Upload', 'cast', 1)}${node(170, 285, 'Test', 'trial', 2)}${node(55, 170, 'Debug', 'counter-curse', 3)}</svg>`;
+  ${node(170, 55, 'Prompt', 'incantation', 0)}${node(285, 170, 'Upload', 'inscribe', 1)}${node(170, 285, 'Test', 'trial', 2)}${node(55, 170, 'Debug', 'counter-curse', 3)}</svg>`;
 
 const LIGHTS = [[66, 268], [84, 276], [104, 283], [122, 287], [234, 268], [216, 276], [196, 283], [178, 287], [92, 214], [104, 178], [86, 240], [116, 142], [208, 214], [196, 178], [214, 240], [184, 142]];
 export const cloak = `<svg class="cloak" viewBox="0 0 340 360" aria-hidden="true">

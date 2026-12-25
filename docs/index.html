@@ -14,6 +14,7 @@
 </head>
 <body>
 <div id="glow" aria-hidden="true"></div>
+<p id="cant" class="cant" role="alert" hidden>The practice board can't run in this window. Reload the page once. If this is still here, open the link in Safari or Chrome itself, not inside another app or a private window.</p>
 <dialog id="intro" class="intro" tabindex="-1" aria-label="Introduction to Thistlewick"></dialog>
 
 <header class="hall">
@@ -28,8 +29,8 @@
 <main>
   <section class="quest" id="quest">
     <div class="ledger">
-      <h2>Quest 1: practice board</h2>
-      <p class="score"><b id="points">0</b> of 10,000 points</p>
+      <h2>Quest 1: simulator <span>(practice board)</span></h2>
+      <p class="score"><b id="points">0</b> of 500 points</p>
     </div>
     <nav class="steps" id="steps" aria-label="Lessons"></nav>
 
@@ -43,7 +44,8 @@
 
       <div class="edit">
         <div class="bar"><span>main.py</span><button type="button" class="link" id="reset">Start over</button></div>
-        <div class="editor"><pre id="gutter" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Program code"></textarea></div>
+        <div class="editor"><pre id="gutter" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Program code" aria-describedby="keys"></textarea></div>
+        <p class="keys" id="keys">Tab indents, Shift+Tab goes back. To leave the editor, press Esc, then Tab.</p>
         <div class="actions">
           <button type="button" id="run" class="gilt">Run <span>(cast)</span></button>
           <button type="button" id="hint" class="ghost">Hint</button>
@@ -54,7 +56,8 @@
       <div class="bench">
         <svg id="board" viewBox="0 0 340 314" role="img" aria-label="Practice board, light off"></svg>
         <button type="button" id="foil" class="foil" hidden>Hold the foil</button>
-        <p class="truth">The program really runs, in MicroPython. The board is a drawing, and its touch numbers are made up. Yours will be different.</p>
+        <p class="seen" id="seen" role="status"></p>
+        <p class="truth">The program really runs, in MicroPython. The board is a simulator: a drawing, with made-up touch numbers. Yours will be different.</p>
       </div>
 
       <div class="result">
@@ -71,6 +74,7 @@
   <section class="after" id="after">
     <h2 class="big">The semester</h2>
     <p>Seven quests, one tower each, 10,000 points. A window lights for everything you finish. Getting it wrong costs nothing.</p>
+    <p class="score"><b id="total">0</b> of 10,000 points so far</p>
     <div class="term"><div class="painting" id="map"></div><ol id="quests"></ol></div>
   </section>
 
@@ -81,10 +85,16 @@
       <div><dt>Prompt</dt><dd><i>incantation</i> What you ask the AI for.</dd></div>
       <div><dt>Program</dt><dd><i>spell</i> The code the board follows.</dd></div>
       <div><dt>Flash</dt><dd><i>enchant</i> Install MicroPython on a board. Usually once.</dd></div>
-      <div><dt>Upload</dt><dd><i>cast</i> Send your program to the board.</dd></div>
+      <div><dt>Upload</dt><dd><i>inscribe</i> Copy your program onto the board.</dd></div>
+      <div><dt>Run</dt><dd><i>cast</i> Start the program.</dd></div>
       <div><dt>Test</dt><dd><i>trial</i> See what it really does.</dd></div>
       <div><dt>Debug</dt><dd><i>counter-curse</i> Find out why it's wrong and fix it.</dd></div>
       <div><dt>Version history</dt><dd><i>spellbook</i> Every earlier copy, so you can go back.</dd></div>
+      <div><dt>Simulator</dt><dd><i>practice board</i> Software standing in for the real thing.</dd></div>
+      <div><dt>GPIO</dt><dd>General-purpose input/output: the numbered pins your code reads and switches.</dd></div>
+      <div><dt>Active low</dt><dd>Turns on when its pin is low, so 0 means on.</dd></div>
+      <div><dt>Capacitive touch</dt><dd>Feeling a finger by the electric charge it adds. No button needed.</dd></div>
+      <div><dt>Threshold</dt><dd>The number that decides what counts as a touch. TRIGGER, in your code.</dd></div>
     </dl>
   </section>
 </main>

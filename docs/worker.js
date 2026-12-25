@@ -13,39 +13,51 @@ function flush(force) {
   if (out && (force || now - lastOut > 100)) { post('out', { text: out.slice(-3000) }); out = ''; lastOut = now; }
 }
 
-const levels = {};
+// Browsers can wake a sleeping program late. Taking that off the clock leaves the timing the code asked for.
+let late = 0;
+const clock = () => performance.now() - late;
+
+const level = {}, output = {};          // by GPIO: the level last written, and whether the pin drives it
+let lit = false;
+function light() {                      // pin 21, active low, and dark unless the pin is an output
+  const on = !!output[21] && !level[21];
+  if (on === lit) return;
+  lit = on; pendingLed = { on, t: clock() }; flush(false);
+}
 const board = {
-  write(pin, value) {
-    if (levels[pin] === value) return;
-    levels[pin] = value;
-    if (pin === 21) { pendingLed = { on: value === 0, t: performance.now() }; flush(false); }
-  },
-  level: pin => levels[pin] ?? 0,
+  mode(pin, out) { output[pin] = out; light(); },
+  write(pin, value) { level[pin] = value; light(); },
+  level: pin => level[pin] ?? 0,
   touch(pin) {
     const held = Atomics.load(touch, pin) === 1;
     return Math.round((held ? 58000 : 21000) + (Math.random() - 0.5) * (held ? 3000 : 800));
   },
   sleep(ms) {
     if (ms >= 5) flush(true);
-    if (ms > 0) Atomics.wait(touch, 0, 0, ms);
+    if (ms <= 0) return;
+    const t = performance.now();
+    Atomics.wait(touch, 0, 0, ms);
+    late += Math.max(0, performance.now() - t - ms);
   },
-  now: () => Math.floor(performance.now()),
+  now: () => Math.floor(clock()),
 };
 
 const SHIM = `
 import sys, _board
-class _M: pass
+class module: pass
 class Pin:
     IN = 1
     OUT = 3
     PULL_UP = 2
     PULL_DOWN = 1
-    def __init__(self, id, mode=-1, pull=-1, value=None):
+    def __init__(self, id, mode=None, pull=-1, value=None):
         if not isinstance(id, int) or id < 0 or id > 48:
             raise ValueError("invalid pin")
         self.id = id
         if value is not None:
             _board.write(id, 1 if value else 0)
+        if mode is not None:
+            _board.mode(id, mode == Pin.OUT)
     def value(self, v=None):
         if v is None:
             return _board.level(self.id)
@@ -56,6 +68,8 @@ class Pin:
         self.value(1)
     def off(self):
         self.value(0)
+    def toggle(self):
+        self.value(not self.value())
 class TouchPad:
     def __init__(self, pin):
         if not isinstance(pin, Pin) or not 1 <= pin.id <= 14:
@@ -63,13 +77,14 @@ class TouchPad:
         self._id = pin.id
     def read(self):
         return _board.touch(self._id)
-_m = _M()
+_m = module()
 _m.Pin = Pin
 _m.TouchPad = TouchPad
 sys.modules["machine"] = _m
-_t = _M()
+_t = module()
 _t.sleep = lambda s: _board.sleep(int(s * 1000))
 _t.sleep_ms = lambda ms: _board.sleep(int(ms))
+_t.sleep_us = lambda us: _board.sleep(us / 1000)
 _t.ticks_ms = lambda: _board.now()
 _t.ticks_diff = lambda a, b: a - b
 _t.ticks_add = lambda a, b: a + b
@@ -96,6 +111,7 @@ self.onmessage = async ({ data }) => {
     post('ended', {});
   } catch (err) {
     flush(true);
-    post('error', { text: String(err.message || err) });
+    // Leave out the lines about this file, so the traceback only talks about main.py.
+    post('error', { text: String(err.message || err).split('\n').filter(l => !l.includes('File "<stdin>"')).join('\n') });
   }
 };

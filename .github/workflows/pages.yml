@@ -18,7 +18,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: npm ci --ignore-scripts && npm run vendor
+      - run: npm ci --ignore-scripts && npm test && npm run vendor
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs

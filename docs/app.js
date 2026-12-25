@@ -11,7 +11,8 @@ try { state = { ...state, ...JSON.parse(localStorage.getItem(SAVE_SLOT) || '{}')
 const save = () => { try { localStorage.setItem(SAVE_SLOT, JSON.stringify(state)); } catch { /* private mode */ } };
 
 // ---- shared memory needs special headers; sw.js adds them after one reload
-let introOpen = false, reloadLater = false;
+let introOpen = false, reloadLater = false, begun = false;
+const reload = begin => { state.begin = begin; save(); sessionStorage.setItem('reloaded', '1'); location.reload(); };
 async function isolate() {
   if (window.crossOriginIsolated || !('serviceWorker' in navigator)) return;
   try {
@@ -19,15 +20,16 @@ async function isolate() {
     await navigator.serviceWorker.ready;
     if (sessionStorage.getItem('reloaded')) return;
     if (introOpen) { reloadLater = true; return; }
-    sessionStorage.setItem('reloaded', '1'); location.reload();
+    reload(begun);                           // go back to the lesson if it was already open
     await new Promise(() => {});              // the page is about to go away
-  } catch { /* Run explains it */ }
+  } catch { /* the notice at the top explains it */ }
 }
+const start = () => { begun = true; open(state.at); $('title').focus(); };
 const intro = makeIntro($('intro'), {
   onClose(begin) {
-    introOpen = false; state.seen = true; save();
-    if (reloadLater) { sessionStorage.setItem('reloaded', '1'); location.reload(); return; }
-    if (begin) { open(state.at); $('title').focus(); }
+    introOpen = false; state.seen = true;
+    if (reloadLater) return reload(begin);
+    save(); if (begin) start();
   },
 });
 const playIntro = () => { stop(); introOpen = true; intro.open(); };
@@ -44,6 +46,7 @@ function setLed(on) {
   $('glow').classList.toggle('on', on);
   $('board').setAttribute('aria-label', `Practice board, light ${on ? 'on' : 'off'}`);
 }
+const tell = text => { if ($('seen').textContent !== text) $('seen').textContent = text; };
 function print(text, err) {
   const el = $('out'), stick = el.scrollTop + el.clientHeight > el.scrollHeight - 30;
   if (err) {
@@ -63,50 +66,53 @@ function gutter(bad) {
   $('code').style.height = $('code').scrollHeight + 14 + 'px';
 }
 
-function stop() {
+function stop(keepLight) {
   worker?.terminate(); worker = null;
   clearInterval(timer);
-  if (ledOn) setLed(false);
+  if (ledOn && !keepLight) setLed(false);
   $('run').innerHTML = 'Run <span>(cast)</span>';
   $('run').classList.remove('stop');
 }
 function run() {
-  if (worker) { stop(); print('Stopped.\n'); return; }
+  if (worker) { stop(); print('Stopped.\n'); tell('Stopped.'); return; }
+  if (ledOn) setLed(false);
   $('out').textContent = '';
   gutter();
-  if (!window.crossOriginIsolated) {
-    print('This browser won\'t let the practice board run. Reload once. If it still fails, open this link in Chrome or Safari itself, not inside another app.\n', true);
-    return;
-  }
+  // On a phone, bring the light and foil into view under the Stop button.
+  if (matchMedia('(max-width: 55.99rem)').matches) $('run').scrollIntoView({ block: 'start' });
+  if (!window.crossOriginIsolated) { tell($('cant').hidden ? 'Still getting the practice board ready. Try again in a few seconds.' : $('cant').textContent); return; }
   // Phone keyboards like to insert curly quotes, which are not valid code.
   const code = $('code').value.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u00a0/g, ' ');
   if (code !== $('code').value) $('code').value = code;
   remember(code);
   shared = new SharedArrayBuffer(4 * 50);
   setHeld(false);
-  check = makeCheck(lesson.check); passed = false;
+  passed = false; check = makeCheck(lesson.check, text => passed || tell(text));
   $('run').textContent = 'Stop'; $('run').classList.add('stop');
-  print('Starting...\n');
-  // On a phone, bring the light and foil into view under the Stop button.
-  if (matchMedia('(max-width: 55.99rem)').matches) $('run').scrollIntoView({ block: 'start' });
+  print('Starting...\n'); tell('Starting...');
   worker = new Worker('worker.js', { type: 'module' });
-  worker.onerror = () => { print('The practice board failed to load. Check your connection and run it again.\n', true); stop(); };
+  worker.onerror = () => { stop(); tell('The practice board failed to load. Check your connection, then reload the page. Your code is saved.'); };
   worker.onmessage = ({ data }) => {
-    if (data.type === 'started') $('out').textContent = '';
+    if (data.type === 'started') {
+      $('out').textContent = ''; tell(`Watching the light${lesson.foil ? ' and the foil' : ''}.`);
+      timer = setInterval(() => {
+        if (check.tick({ held, heldFor: performance.now() - changed, on: ledOn })) pass();
+      }, 50);
+    }
     if (data.type === 'out') print(data.text);
     if (data.type === 'led') { setLed(data.on); if (check.led(data.on, data.t)) pass(); }
-    if (data.type === 'ended') { print('Program finished.\n'); stop(); }
+    // Like a real board, the light stays the way the program left it.
+    if (data.type === 'ended') {
+      stop(true); print('Program finished.\n');
+      if (!passed) tell(`The program finished, so the light is staying ${ledOn ? 'on' : 'off'}.`);
+    }
     if (data.type === 'error') {
-      print(data.text.trim() + '\n', true);
-      const line = [...data.text.matchAll(/"main\.py", line (\d+)/g)].at(-1);
-      stop();
-      if (line) gutter(+line[1]);
+      const line = [...data.text.matchAll(/"main\.py", line (\d+)/g)].at(-1)?.[1];
+      stop(true); print(data.text.trim() + '\n', true); gutter(+line);
+      tell(`Stopped by an error${line ? ` on line ${line}` : ''}. Read it below.`);
     }
   };
   worker.postMessage({ code, shared });
-  timer = setInterval(() => {
-    if (check.tick({ held, heldFor: performance.now() - changed, on: ledOn })) pass();
-  }, 50);
 }
 function setHeld(v) {
   held = v; changed = performance.now();
@@ -117,18 +123,19 @@ function setHeld(v) {
 function total() { return LESSONS.reduce((n, l) => n + (state.done[l.id] ? l.points : 0), 0); }
 function pass() {
   if (passed) return;
-  passed = true;
+  passed = true; tell('Yes. That\'s it.');
   const first = !state.done[lesson.id];
-  state.done[lesson.id] = true; save();
+  state.done[lesson.id] = true; save(); progress();
   const last = lesson === LESSONS.at(-1);
   $('winPts').textContent = first ? `+${lesson.points} points, ${total()} in all.` : 'Still works.';
   $('winText').textContent = lesson.win;
   $('next').textContent = last ? 'See the semester' : `Next: ${LESSONS[LESSONS.indexOf(lesson) + 1].title}`;
+  if (!$('win').hidden) return;
   $('win').hidden = false;
-  progress();
+  $('win').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 function progress() {
-  $('points').textContent = total().toLocaleString('en-US');
+  $('points').textContent = $('total').textContent = total().toLocaleString('en-US');
   $('steps').replaceChildren(...LESSONS.map((l, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.innerHTML = pane(state.done[l.id]) + '<span></span>'; b.lastChild.textContent = l.title;
@@ -153,7 +160,8 @@ function progress() {
 function remember(code) {
   const v = state.versions[lesson.id] ||= [];
   if (v[0]?.code === code) return;
-  v.unshift({ code, at: Date.now() });
+  v.forEach((x, i) => { x.n ??= v.length - i; });       // saves made before versions had numbers
+  v.unshift({ code, at: Date.now(), n: (v[0]?.n ?? 0) + 1 });
   v.length = Math.min(v.length, 20);
   save(); versions();
 }
@@ -162,14 +170,18 @@ function versions() {
   if (!v.length) { $('versions').innerHTML = '<li>Each version you run is saved here.</li>'; return; }
   $('versions').replaceChildren(...v.map((x, i) => {
     const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
-    s.textContent = `Version ${v.length - i}, ${new Date(x.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}`;
+    s.textContent = `Version ${x.n ?? v.length - i}, ${new Date(x.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}`;
     b.type = 'button'; b.className = 'link'; b.textContent = 'Bring back';
-    b.onclick = () => { stop(); setCode(x.code); };
+    b.onclick = () => { stop(); remember($('code').value); setCode(x.code); };
     li.append(s, b);
     return li;
   }));
 }
-function setCode(code) { $('code').value = code; state.code[lesson.id] = code; save(); gutter(); }
+function setCode(code) {
+  $('code').value = code;
+  if (code === lesson.code) delete state.code[lesson.id]; else state.code[lesson.id] = code;    // only edits are saved
+  save(); gutter();
+}
 
 function open(i, scroll = true) {
   stop();
@@ -179,7 +191,7 @@ function open(i, scroll = true) {
   $('win').hidden = true;
   $('foil').hidden = !lesson.foil;
   $('board').classList.toggle('wired', !!lesson.foil);
-  $('out').textContent = 'Nothing yet. Press Run.';
+  $('out').textContent = 'Nothing yet. Press Run.'; tell('Nothing running yet.');
   setCode(state.code[lesson.id] ?? lesson.code);
   versions(); progress();
   if (scroll) $('lesson').scrollIntoView();
@@ -193,15 +205,30 @@ $('next').onclick = () => {
   if (i === LESSONS.length - 1) { stop(); $('after').scrollIntoView(); } else open(i + 1);
 };
 $('code').oninput = () => { state.code[lesson.id] = $('code').value; save(); gutter(); };
+// Typing through execCommand keeps Undo working. Setting the text directly would not.
+const type = text => document.execCommand(text ? 'insertText' : 'delete', false, text);
+function indent(t, out) {
+  const { value, selectionStart: a, selectionEnd: b } = t, from = value.slice(0, a).lastIndexOf('\n') + 1;
+  const many = value.slice(a, b).includes('\n');
+  if (!out && !many) return type(' '.repeat(4 - (a - from) % 4));
+  const old = many ? value.slice(from, b) : value.slice(from).match(/^ {0,4}/)[0];
+  const now = out ? old.replace(/^ {1,4}/gm, '') : old.replace(/^(?=.)/gm, '    ');
+  if (now === old) return false;                      // nothing to take away, so Shift+Tab moves on
+  t.setSelectionRange(from, from + old.length); type(now);
+  if (many) t.setSelectionRange(from, from + now.length);
+  else t.setSelectionRange(Math.max(from, a - old.length), Math.max(from, b - old.length));
+  return true;
+}
+let leaving = false;                                  // Esc, then Tab, leaves the editor
+$('code').onblur = () => { leaving = false; };
 $('code').onkeydown = e => {
-  const t = e.target;
-  if (e.key !== 'Enter' || e.isComposing) return;     // Tab stays free for keyboard users
-  const line = t.value.slice(0, t.selectionStart).split('\n').at(-1);
+  if (e.isComposing) return;
+  if (e.key === 'Tab' && !leaving && indent(e.target, e.shiftKey)) e.preventDefault();
+  if (e.key !== 'Shift') leaving = e.key === 'Escape';
+  if (e.key !== 'Enter') return;
+  const line = e.target.value.slice(0, e.target.selectionStart).split('\n').at(-1);
   const pad = line.match(/^ */)[0] + (/:\s*(#.*)?$/.test(line) ? '    ' : '');
-  if (!pad) return;
-  e.preventDefault();
-  t.setRangeText('\n' + pad, t.selectionStart, t.selectionEnd, 'end');
-  t.dispatchEvent(new Event('input'));
+  if (pad) { e.preventDefault(); type('\n' + pad); }
 };
 const foil = $('foil');
 foil.onpointerdown = e => { foil.setPointerCapture(e.pointerId); setHeld(true); };
@@ -213,5 +240,7 @@ foil.oncontextmenu = e => e.preventDefault();
 $('replay').onclick = playIntro;
 
 open(state.at, false);
-Promise.race([isolate(), new Promise(r => setTimeout(r, 2500))]).then(() => { if (!state.seen) playIntro(); });
+if (state.begin) { delete state.begin; start(); }
+const ready = isolate().then(() => { $('cant').hidden = window.crossOriginIsolated || reloadLater; });
+Promise.race([ready, new Promise(r => setTimeout(r, 2500))]).then(() => { if (!state.seen && $('cant').hidden) playIntro(); });
 document.fonts?.ready.then(() => gutter());

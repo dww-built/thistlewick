@@ -10,11 +10,11 @@ const SCENES = [
     say: 'You already have one. It\'s about the size of a postage stamp, and it does exactly what you tell it. Usually that\'s the problem.' },
   { ms: 8500, art: loop,
     say: 'Ask an AI for code. Upload it. Watch it go wrong. Work out why, then ask better. That loop is the whole skill.' },
-  { ms: 8000, art: `<div class="i-map"></div><p class="i-count"><b>0</b> points</p>`,
+  { ms: 6200, art: `<div class="i-map"></div><p class="i-count"><b>0</b> points</p>`,
     say: 'Seven quests, one tower each. 10,000 points finishes the semester. Getting it wrong never costs you any.' },
   { ms: 8000, art: cloak,
-    say: 'The final: pick up a board you\'ve never touched, plug it in, and make your own idea work. No help. After that, you can do this with anything.' },
-  { ms: 0, art: `<div class="paper i-letter">${crest()}<h2>You're in.</h2><p>Four lessons are open now, on a practice board that runs real code. The board in your hand comes next.</p><p class="sign-off">Wren Thistlewick<br><small>Seventh year. Has read ahead.</small></p>${seal()}</div>`, say: '' },
+    say: 'The final: pick up a board you\'ve never touched, plug it in, and make your own idea work. No one helping. Just you and the AI. After that, you can do this with anything.' },
+  { ms: 0, art: `<div class="paper i-letter">${crest()}<h2>You're in.</h2><p>Four lessons are open now, on a simulated board that runs real code. The board in your hand comes next.</p><p class="sign-off">Wren Thistlewick<br><small>Seventh year. Has read ahead.</small></p>${seal()}</div>`, say: '' },
 ];
 
 export function makeIntro(dialog, { onClose }) {
@@ -25,6 +25,7 @@ export function makeIntro(dialog, { onClose }) {
   const $ = s => dialog.querySelector(s), scenes = [...dialog.querySelectorAll('.i-scene')], burn = $('.wick i');
   $('.i-castle').innerHTML = castle([], { id: 'ic', tall: true });
   let at = 0, clock = null, counter = 0;
+  $('[data-do=pause]').hidden = still;             // nothing moves on its own, so there is nothing to pause
 
   function map(n) {
     $('.i-map').innerHTML = castle(QUEST_POINTS.map((_, i) => i < n ? 99 : 0), { id: 'im', map: true });
@@ -39,7 +40,7 @@ export function makeIntro(dialog, { onClose }) {
     $('[data-do=pause]').textContent = 'Pause';
     if (at === 3) {
       let n = still ? 7 : 0; map(n);
-      if (!still) counter = setInterval(() => { if (clock?.playState === 'paused') return; map(++n); if (n >= 7) clearInterval(counter); }, 620);
+      if (!still) counter = setInterval(() => { if (clock?.playState === 'paused') return; map(++n); if (n >= 7) clearInterval(counter); }, 420);
     }
     const from = at / 5 * 100, to = Math.min(100, (at + 1) / 5 * 100);
     burn.style.width = (still ? to : from) + '%';
