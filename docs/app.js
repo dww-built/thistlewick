@@ -1,5 +1,8 @@
 import { LESSONS, QUESTS } from './lessons.js';
 import { makeCheck } from './checks.js';
+import { castle } from './castle.js';
+import { alcove, crest, seal, pane } from './art.js';
+import { makeIntro } from './intro.js';
 
 const $ = id => document.getElementById(id);
 const SAVE_SLOT = 'thistlewick-v1';
@@ -8,23 +11,30 @@ try { state = { ...state, ...JSON.parse(localStorage.getItem(SAVE_SLOT) || '{}')
 const save = () => { try { localStorage.setItem(SAVE_SLOT, JSON.stringify(state)); } catch { /* private mode */ } };
 
 // ---- shared memory needs special headers; sw.js adds them after one reload
+let introOpen = false, reloadLater = false;
 async function isolate() {
   if (window.crossOriginIsolated || !('serviceWorker' in navigator)) return;
   try {
     await navigator.serviceWorker.register('sw.js');
     await navigator.serviceWorker.ready;
-    if (!sessionStorage.getItem('reloaded')) { sessionStorage.setItem('reloaded', '1'); location.reload(); }
+    if (sessionStorage.getItem('reloaded')) return;
+    if (introOpen) { reloadLater = true; return; }
+    sessionStorage.setItem('reloaded', '1'); location.reload();
+    await new Promise(() => {});              // the page is about to go away
   } catch { /* Run explains it */ }
 }
-isolate();
+const intro = makeIntro($('intro'), {
+  onClose(begin) {
+    introOpen = false; state.seen = true; save();
+    if (reloadLater) { sessionStorage.setItem('reloaded', '1'); location.reload(); return; }
+    if (begin) { open(state.at); $('title').focus(); }
+  },
+});
+const playIntro = () => { stop(); introOpen = true; intro.open(); };
 
-// ---- drawing
-const L = ['D0','D1','D2','D3','D4','D5','D6'], R = ['5V','GND','3V3','D10','D9','D8','D7'];
-$('pins').innerHTML = L.map((n, i) => pin(112, 78 + i * 21, n, 'end', 102)).join('') +
-                      R.map((n, i) => pin(208, 78 + i * 21, n, 'start', 218)).join('');
-function pin(x, y, n, anchor, tx) {
-  return `<circle cx="${x}" cy="${y}" r="5" fill="#d8a93a"/><circle cx="${x}" cy="${y}" r="2" fill="#0b0f0e"/><text class="pin" x="${tx}" y="${y + 3}" text-anchor="${anchor}">${n}</text>`;
-}
+$('board').innerHTML = alcove;
+$('badge').innerHTML = crest();
+$('seal').innerHTML = seal();
 
 let lesson, worker = null, shared = null, check = null, ledOn = false, held = false, changed = 0, timer = 0, passed = false;
 
@@ -56,7 +66,7 @@ function gutter(bad) {
 function stop() {
   worker?.terminate(); worker = null;
   clearInterval(timer);
-  setLed(false);
+  if (ledOn) setLed(false);
   $('run').innerHTML = 'Run <span>(cast)</span>';
   $('run').classList.remove('stop');
 }
@@ -111,7 +121,7 @@ function pass() {
   const first = !state.done[lesson.id];
   state.done[lesson.id] = true; save();
   const last = lesson === LESSONS.at(-1);
-  $('winPts').textContent = first ? `+${lesson.points} points.` : 'Still works.';
+  $('winPts').textContent = first ? `+${lesson.points} points, ${total()} in all.` : 'Still works.';
   $('winText').textContent = lesson.win;
   $('next').textContent = last ? 'See the semester' : `Next: ${LESSONS[LESSONS.indexOf(lesson) + 1].title}`;
   $('win').hidden = false;
@@ -121,18 +131,21 @@ function progress() {
   $('points').textContent = total().toLocaleString('en-US');
   $('steps').replaceChildren(...LESSONS.map((l, i) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = l.title;
+    b.type = 'button'; b.innerHTML = pane(state.done[l.id]) + '<span></span>'; b.lastChild.textContent = l.title;
     if (state.done[l.id]) { b.className = 'done'; b.setAttribute('aria-label', `${l.title}, done`); }
     if (l === lesson) b.setAttribute('aria-current', 'step');
     b.onclick = () => open(i);
     return b;
   }));
+  const lit = [LESSONS.filter(l => state.done[l.id]).length];
+  $('scene').innerHTML = castle(lit, { id: 'hall', wide: true });
+  $('map').innerHTML = castle(lit, { id: 'map', map: true });
   $('quests').replaceChildren(...QUESTS.map(([name, pts], i) => {
-    const li = document.createElement('li'), d = document.createElement('div'), s = document.createElement('small'), b = document.createElement('b');
-    d.textContent = name;
+    const li = document.createElement('li'), n = document.createElement('span'), d = document.createElement('div'), s = document.createElement('small'), b = document.createElement('b');
+    n.className = 'n'; n.textContent = i + 1; d.textContent = name;
     s.textContent = i ? 'Not open yet. Needs the real board.' : total() === 300 ? 'Practice done. The last 200 points need the real board, and that part isn\'t open yet.' : `${total()} of 300 practice points so far. The last 200 need the real board.`;
     b.textContent = pts.toLocaleString('en-US');
-    d.append(s); li.append(d, b);
+    d.append(s); li.append(n, d, b);
     return li;
   }));
 }
@@ -197,5 +210,8 @@ foil.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
 foil.onkeyup = () => setHeld(false);
 foil.oncontextmenu = e => e.preventDefault();
 
+$('replay').onclick = playIntro;
+
 open(state.at, false);
+Promise.race([isolate(), new Promise(r => setTimeout(r, 2500))]).then(() => { if (!state.seen) playIntro(); });
 document.fonts?.ready.then(() => gutter());

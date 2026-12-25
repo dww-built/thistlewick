@@ -1,3 +1,3 @@
 micropython.mjs, micropython.wasm: @micropython/micropython-webassembly-pyscript 1.29.0-6, MIT License, https://github.com/micropython/micropython
-fell.woff2: IM Fell Double Pica, SIL Open Font License 1.1
-atk.woff2, atk-bold.woff2: Atkinson Hyperlegible, SIL Open Font License 1.1
+jacquard24.woff2: Jacquard 24, SIL Open Font License 1.1
+alegreya.woff2, alegreya-italic.woff2: Alegreya, SIL Open Font License 1.1

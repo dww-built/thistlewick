@@ -5,7 +5,8 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(fetch(req).then(res => {
+  // no-cache: ask the server if a file changed, so an update never mixes old files with new ones.
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
     if (res.status === 0) return res;
     const h = new Headers(res.headers);
     h.set('Cross-Origin-Opener-Policy', 'same-origin');
