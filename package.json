@@ -1,8 +1,12 @@
 {
   "name": "thistlewick",
   "private": true,
+  "type": "module",
   "scripts": {
+    "test": "node --test",
     "vendor": "cp node_modules/@micropython/micropython-webassembly-pyscript/micropython.mjs node_modules/@micropython/micropython-webassembly-pyscript/micropython.wasm docs/vendor/"
   },
-  "dependencies": { "@micropython/micropython-webassembly-pyscript": "1.29.0-6" }
+  "dependencies": {
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6"
+  }
 }
