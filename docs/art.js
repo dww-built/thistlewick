@@ -156,7 +156,7 @@ export const workbench = `<svg class="workbench" viewBox="0 0 430 308" role="img
   <text x="372" y="218" class="note">power bank</text>
   <g transform="translate(70 22)" class="on">${xiao.replace('#led-halo', '#led-halo3')}</g><rect x="213" y="34" width="34" height="24" rx="5" fill="#33272b" stroke="#6d5a60"/>
   <path d="M269 88H319V153H269Z" fill="none" stroke="#ffab96" stroke-width="2.500" stroke-dasharray="6 4"/><text x="294" y="80" class="note no">no clips</text>
-  <path d="M146 96C108 82 74 104 76 144S112 176 106 208" fill="none" stroke="#ff8f6b" stroke-width="4" stroke-linecap="round"/>${clip(183, 100, 6)}<text x="164" y="84" class="note">D0</text>
+  <path d="M146 96C104 82 62 100 62 140S80 182 87.500 206" fill="none" stroke="#ff8f6b" stroke-width="4" stroke-linecap="round"/>${clip(183, 100, 6)}<text x="164" y="84" class="note">D0</text>
   <path d="M112 236Q84 246 62 260L58 253Q84 238 110 229Q118 230 112 236Z" fill="url(#v-foil)" stroke="#5c6060"/><ellipse cx="42" cy="267" rx="25" ry="15" transform="rotate(-32 42 267)" fill="url(#v-foil)" stroke="#5c6060"/><ellipse cx="40" cy="266" rx="17" ry="8.500" transform="rotate(-32 40 266)" fill="#7f8484" opacity=".55"/>${clip(100, 241, 70)}
   <text x="122" y="262" class="note" style="text-anchor:start">spoon, foil, a metal button</text>
 </svg>`;
