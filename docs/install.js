@@ -51,7 +51,8 @@ export async function install(id, { wipe = false, tell = () => {} } = {}) {
   if (step !== 'finished') {
     // After some failures the engine leaves the port open, and the next try could never open it.
     await window.esploader?.transport.disconnect().catch(() => {});
-    if (port === board && board.connected === false) port = null;
+    // Unplugged, or the wrong board: the next try has to show the list again.
+    if (port === board && (board.connected === false || why === 'chip')) port = null;
   }
   if (step !== 'finished') throw new Trouble(why ?? 'stopped', cause);
 }

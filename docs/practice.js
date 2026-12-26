@@ -1,41 +1,25 @@
-import { LESSONS, QUESTS } from './lessons.js';
+import { LESSONS } from './lessons.js';
 import { makeCheck } from './checks.js';
 import { castle } from './castle.js';
-import { alcove, crest, seal, pane } from './art.js';
-import { makeIntro } from './intro.js';
+import { alcove, seal, pane } from './art.js';
+import { state, save, follow, lit, earned } from './state.js';
 
 const $ = id => document.getElementById(id);
-const SAVE_SLOT = 'thistlewick-v1';
-let state = { done: {}, code: {}, versions: {}, at: 0 };
-try { state = { ...state, ...JSON.parse(localStorage.getItem(SAVE_SLOT) || '{}') }; } catch { /* start fresh */ }
-const save = () => { try { localStorage.setItem(SAVE_SLOT, JSON.stringify(state)); } catch { /* private mode */ } };
 
 // ---- shared memory needs special headers; sw.js adds them after one reload
-let introOpen = false, reloadLater = false, begun = false;
-const reload = begin => { state.begin = begin; save(); sessionStorage.setItem('reloaded', '1'); location.reload(); };
 async function isolate() {
   if (window.crossOriginIsolated || !('serviceWorker' in navigator)) return;
   try {
     await navigator.serviceWorker.register('sw.js');
     await navigator.serviceWorker.ready;
     if (sessionStorage.getItem('reloaded')) return;
-    if (introOpen) { reloadLater = true; return; }
-    reload(begun);                           // go back to the lesson if it was already open
+    sessionStorage.setItem('reloaded', '1');
+    location.reload();
     await new Promise(() => {});              // the page is about to go away
   } catch { /* the notice at the top explains it */ }
 }
-const start = () => { begun = true; open(state.at); $('title').focus(); };
-const intro = makeIntro($('intro'), {
-  onClose(begin) {
-    introOpen = false; state.seen = true;
-    if (reloadLater) return reload(begin);
-    save(); if (begin) start();
-  },
-});
-const playIntro = () => { stop(); introOpen = true; intro.open(); };
 
 $('board').innerHTML = alcove;
-$('badge').innerHTML = crest();
 $('seal').innerHTML = seal();
 
 let lesson, worker = null, shared = null, check = null, ledOn = false, held = false, changed = 0, timer = 0, passed = false;
@@ -120,22 +104,21 @@ function setHeld(v) {
   if (shared) Atomics.store(new Int32Array(shared), 1, v ? 1 : 0);
 }
 
-function total() { return LESSONS.reduce((n, l) => n + (state.done[l.id] ? l.points : 0), 0); }
 function pass() {
   if (passed) return;
   passed = true; tell('Yes. That\'s it.');
   const first = !state.done[lesson.id];
   state.done[lesson.id] = true; save(); progress();
   const last = lesson === LESSONS.at(-1);
-  $('winPts').textContent = first ? `+${lesson.points} points, ${total()} in all.` : 'Still works.';
+  $('winPts').textContent = first ? `+${lesson.points} points, ${earned(2)} of 300.` : 'Still works.';
   $('winText').textContent = lesson.win;
-  $('next').textContent = last ? 'See the semester' : `Next: ${LESSONS[LESSONS.indexOf(lesson) + 1].title}`;
+  $('next').textContent = last ? 'Back to Thistlewick' : `Next: ${LESSONS[LESSONS.indexOf(lesson) + 1].title}`;
   if (!$('win').hidden) return;
   $('win').hidden = false;
   $('win').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 function progress() {
-  $('points').textContent = $('total').textContent = total().toLocaleString('en-US');
+  $('points').textContent = earned(2);
   $('steps').replaceChildren(...LESSONS.map((l, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.innerHTML = pane(state.done[l.id]) + '<span></span>'; b.lastChild.textContent = l.title;
@@ -144,17 +127,7 @@ function progress() {
     b.onclick = () => open(i);
     return b;
   }));
-  const lit = [LESSONS.filter(l => state.done[l.id]).length];
-  $('scene').innerHTML = castle(lit, { id: 'hall', wide: true });
-  $('map').innerHTML = castle(lit, { id: 'map', map: true });
-  $('quests').replaceChildren(...QUESTS.map(([name, pts], i) => {
-    const li = document.createElement('li'), n = document.createElement('span'), d = document.createElement('div'), s = document.createElement('small'), b = document.createElement('b');
-    n.className = 'n'; n.textContent = i + 1; d.textContent = name;
-    s.textContent = i ? 'Not open yet. Needs the real board.' : total() === 300 ? 'Practice done. The last 200 points need the real board, and that part isn\'t open yet.' : `${total()} of 300 practice points so far. The last 200 need the real board.`;
-    b.textContent = pts.toLocaleString('en-US');
-    d.append(s); li.append(n, d, b);
-    return li;
-  }));
+  $('scene').innerHTML = castle(lit(), { id: 'hall', wide: true });
 }
 
 function remember(code) {
@@ -202,7 +175,7 @@ $('hint').onclick = () => { $('hintText').hidden = !$('hintText').hidden; };
 $('reset').onclick = () => { stop(); remember($('code').value); setCode(lesson.code); };
 $('next').onclick = () => {
   const i = LESSONS.indexOf(lesson);
-  if (i === LESSONS.length - 1) { stop(); $('after').scrollIntoView(); } else open(i + 1);
+  if (i === LESSONS.length - 1) location.href = './'; else open(i + 1);
 };
 $('code').oninput = () => { state.code[lesson.id] = $('code').value; save(); gutter(); };
 // Typing through execCommand keeps Undo working. Setting the text directly would not.
@@ -237,10 +210,7 @@ foil.onkeydown = e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
 foil.onkeyup = () => setHeld(false);
 foil.oncontextmenu = e => e.preventDefault();
 
-$('replay').onclick = playIntro;
-
+follow(progress);
 open(state.at, false);
-if (state.begin) { delete state.begin; start(); }
-const ready = isolate().then(() => { $('cant').hidden = window.crossOriginIsolated || reloadLater; });
-Promise.race([ready, new Promise(r => setTimeout(r, 2500))]).then(() => { if (!state.seen && $('cant').hidden) playIntro(); });
+isolate().then(() => { $('cant').hidden = window.crossOriginIsolated; });
 document.fonts?.ready.then(() => gutter());

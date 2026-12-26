@@ -7,14 +7,14 @@ const SCENES = [
   { ms: 5600, art: `<div class="i-castle"></div><p class="i-name"><span>Thistlewick</span></p><p class="i-sub">Academy of Electronics and Enchantment</p>`,
     say: 'A school for making small computers do impossible-looking things.' },
   { ms: 6000, art: bareBoard,
-    say: 'You already have one. It\'s about the size of a postage stamp, and it does exactly what you tell it. Usually that\'s the problem.' },
+    say: 'You already have one. A whole computer, the size of a postage stamp. It does one thing at a time: whatever program is on it.' },
   { ms: 8500, art: loop,
-    say: 'Ask an AI for code. Upload it. Watch it go wrong. Work out why, then ask better. That loop is the whole skill.' },
+    say: 'Install a ready-made gadget and play with it. Build it into something. Later, ask an AI to make it weirder, and go around again.' },
   { ms: 6200, art: `<div class="i-map"></div><p class="i-count"><b>0</b> points</p>`,
     say: 'Seven quests, one tower each. 10,000 points finishes the semester. Getting it wrong never costs you any.' },
   { ms: 8000, art: cloak,
     say: 'The final: pick up a board you\'ve never touched, plug it in, and make your own idea work. No one helping. Just you and the AI. After that, you can do this with anything.' },
-  { ms: 0, art: `<div class="paper i-letter">${crest()}<h2>You're in.</h2><p>Four lessons are open now, on a simulated board that runs real code. The board in your hand comes next.</p><p class="sign-off">Wren Thistlewick<br><small>Seventh year. Has read ahead.</small></p>${seal()}</div>`, say: '' },
+  { ms: 0, art: `<div class="paper i-letter">${crest()}<h2>You're in.</h2><p>Four gadgets are ready to install on the board in your hand. Plug it in first.</p><p class="sign-off">Wren Thistlewick<br><small>Seventh year. Has read ahead.</small></p>${seal()}</div>`, say: '' },
 ];
 
 export function makeIntro(dialog, { onClose }) {

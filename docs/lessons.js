@@ -2,7 +2,7 @@ export const LESSONS = [
   {
     id: 'blink', title: 'Make it blink', points: 75,
     say: 'Every hardware person alive started with this one. It looks like nothing. It proves the board, the code and you are all talking to each other.',
-    goal: 'Press Run and watch the yellow light. Then change both sleep times so it blinks at least twice as fast, and run it again.',
+    goal: 'Press Run and watch the light. Then change both sleep times so it blinks at least twice as fast, and run it again.',
     win: 'You just changed what a machine does by typing. That\'s the whole trick, honestly.',
     check: 'blink',
     code: `from machine import Pin
@@ -94,14 +94,4 @@ while True:
 `,
     note: 'First bug: compare the line in the error with the same line in the last lesson. Second bug: when is the light on, and when should it be?',
   },
-];
-
-export const QUESTS = [
-  ['Try the demo, then run it on the real board', 500],
-  ['Have an AI change the blink 3 ways, and check each one yourself', 1000],
-  ['Read real touch values, pick the threshold', 1500],
-  ['Prompt your own idea, improve it over 3 rounds', 2000],
-  ['Find and fix a real bug, explain the cause', 1500],
-  ['Build something wearable that runs off a USB power bank', 1500],
-  ['Final: a different board, your idea, no person helping', 2000],
 ];

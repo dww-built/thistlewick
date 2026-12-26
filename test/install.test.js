@@ -41,6 +41,7 @@ test('a different chip is refused and left alone', async () => {
   const board = await fresh({ chip: 5 });
   await assert.rejects(install('heartbeat'), trouble('chip'));
   assert.equal(board.blocks, 0);
+  assert.equal(hasBoard(), false);                     // so the next press shows the list again
   closed(board);
 });
 

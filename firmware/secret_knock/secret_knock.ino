@@ -11,7 +11,7 @@ const uint32_t kOpenFor = 60000;    // milliseconds
 const uint32_t kRecordFor = 30000;  // give up on recording after this much silence
 const size_t kLongestMessage = 400;
 const char *kFirstMessage = "You found the secret. Now change it to one of yours.";
-const Knock kFirstKnock = {5, {400, 200, 200, 400}};  // knock, knock-knock, knock, knock
+const Knock kFirstKnock = {5, {400, 200, 200, 400}};  // knock, knock-knock-knock, knock
 
 enum Mode { kLocked, kOpen, kRecord, kRepeat };
 const char *kModeNames[] = {"locked", "open", "record", "repeat"};

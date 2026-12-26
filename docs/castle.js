@@ -8,7 +8,7 @@ const TOWERS = [
   { x: 750, w: 44, top: 408, base: 556, wins: [[-10, 427], [10, 427], [-10, 454], [10, 454], [0, 482]] },
   { x: 811, w: 56, top: 312, roof: 128, bend: 9, base: 548, wins: [[-13, 332], [13, 332], [-13, 362], [13, 362], [-13, 392], [13, 392], [0, 424, 13, 26]] },
 ];
-export const TOWER_ONE = TOWERS[0].wins.length;
+const WINDOWS = TOWERS.reduce((n, t) => n + t.wins.length, 0);
 
 const arch = (x, y, w, h) =>
   `M${x - w / 2} ${y + h}V${y + h * .42}Q${x - w / 2} ${y + h * .14} ${x} ${y}Q${x + w / 2} ${y + h * .14} ${x + w / 2} ${y + h * .42}V${y + h}Z`;
@@ -60,7 +60,8 @@ export function castle(lit, { id = 'c', map = false, tall = false, wide = false 
   let viaduct = 'M-500 562H362V640H-500Z';
   for (let x = -510; x < 350; x += 44) viaduct += arch(x, 574, 32, 80);
 
-  const label = `Castle at night with seven towers. ${lit[0] || 0} of ${TOWER_ONE} windows lit in the first tower.`;
+  const on = TOWERS.reduce((n, t, i) => n + Math.min(lit[i] || 0, t.wins.length), 0);
+  const label = `Castle at night with seven towers. ${on} of ${WINDOWS} windows lit.`;
   return `<svg viewBox="${map ? '330 164 544 452' : tall ? '-420 -300 1620 940' : wide ? '-420 0 1620 640' : '0 0 1200 640'}" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${label}">
   <defs>
     <linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16040b"/><stop offset=".38" stop-color="#3d0b1b"/><stop offset=".7" stop-color="#7d2135"/><stop offset=".9" stop-color="#b4573f"/><stop offset="1" stop-color="#c9793f"/></linearGradient>

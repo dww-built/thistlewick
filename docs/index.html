@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1b060e">
-<meta name="description" content="A school for making small computers do impossible-looking things.">
+<meta name="description" content="Plug in a tiny computer, install a gadget from your browser, and build it into something.">
 <title>Thistlewick: Academy of Electronics and Enchantment</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><path d='M8 10H112V66C112 101 85 122 60 135 35 122 8 101 8 66Z' fill='%237d1f35' stroke='%23e2b04a' stroke-width='8'/><path d='M44 104C32 84 40 66 36 48 48 56 50 64 51 68 50 52 56 40 60 24 64 40 70 52 69 68 70 64 72 56 84 48 80 66 88 84 76 104Z' fill='%23ffd98a'/></svg>">
 <link rel="preload" href="vendor/jacquard24.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,7 +14,6 @@
 </head>
 <body>
 <div id="glow" aria-hidden="true"></div>
-<p id="cant" class="cant" role="alert" hidden>The practice board can't run in this window. Reload the page once. If this is still here, open the link in Safari or Chrome itself, not inside another app or a private window.</p>
 <dialog id="intro" class="intro" tabindex="-1" aria-label="Introduction to Thistlewick"></dialog>
 
 <header class="hall">
@@ -29,45 +28,86 @@
 <main>
   <section class="quest" id="quest">
     <div class="ledger">
-      <h2>Quest 1: simulator <span>(practice board)</span></h2>
+      <h2 id="start" tabindex="-1">Quest 1: wake it up</h2>
       <p class="score"><b id="points">0</b> of 500 points</p>
     </div>
-    <nav class="steps" id="steps" aria-label="Lessons"></nav>
 
-    <div class="lesson" id="lesson">
-      <div class="brief">
-        <h3 id="title" tabindex="-1"></h3>
-        <p class="say" id="say"></p>
+    <div class="wake">
+      <div class="plug">
+        <h3>Plug it in</h3>
+        <p class="say">That's a whole computer, the size of a stamp. It does one thing at a time: whatever program is on it. Swap the program and it's a different gadget. You can't wreck it by installing the wrong one.</p>
         <p class="who">Wren Thistlewick, seventh year. Has read ahead.</p>
-        <p class="goal paper" id="goal"></p>
-      </div>
-
-      <div class="edit">
-        <div class="bar"><span>main.py</span><button type="button" class="link" id="reset">Start over</button></div>
-        <div class="editor"><pre id="gutter" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Program code" aria-describedby="keys"></textarea></div>
-        <p class="keys" id="keys">Tab indents, Shift+Tab goes back. To leave the editor, press Esc, then Tab.</p>
-        <div class="actions">
-          <button type="button" id="run" class="gilt">Run <span>(cast)</span></button>
-          <button type="button" id="hint" class="ghost">Hint</button>
+        <div class="paper goal" id="elsewhere" hidden>
+          <p>This browser can't install onto a board. Look around here, then open this page on a laptop, in Chrome or Edge.</p>
+          <button type="button" id="send" class="gilt"></button>
         </div>
-        <p class="hint" id="hintText" hidden></p>
+        <ol role="list" class="do">
+          <li>Use a laptop, with this page open in <b>Chrome</b> or <b>Edge</b>. Safari can't talk to the board.</li>
+          <li>Plug the board in with a USB-C cable. A red light comes on for about 30 seconds. No light? Try another cable.</li>
+          <li>Fresh out of the packet? Touch a few of the gold pads. The small light next to B comes on, because there's already a program on it.</li>
+          <li>Press the button. A small list opens. Click the only thing in it, then Connect.</li>
+        </ol>
+        <button type="button" id="find" class="gilt">Find my board</button>
+        <p class="note" id="found" role="status"></p>
+        <button type="button" id="any" class="link" hidden>Show me everything that's plugged in</button>
       </div>
 
       <div class="bench">
-        <svg id="board" viewBox="0 0 340 314" role="img" aria-label="Practice board, light off"></svg>
-        <button type="button" id="foil" class="foil" hidden>Hold the foil</button>
-        <p class="seen" id="seen" role="status"></p>
-        <p class="truth">The program really runs, in MicroPython. The board is a simulator: a drawing, with made-up touch numbers. Yours will be different.</p>
+        <svg id="board" viewBox="0 0 340 314" role="img" aria-label="The board, metal cover facing you, USB at the top. D0 to D6 run down the left side. 5V, GND, 3V3, then D10 to D7 run down the right. The R button, the light and the B button are in a row under the USB port."></svg>
+        <p class="seen" id="seen" role="status">Not connected yet.</p>
+        <p class="truth">Hold yours like this: metal cover facing you, USB at the top. When it's connected and running a gadget, this drawing shows what it feels.</p>
       </div>
 
-      <div class="result">
-        <div class="win paper" id="win" role="status" hidden>
-          <div id="seal"></div>
-          <div><p><b id="winPts"></b> <span id="winText"></span></p><button type="button" id="next" class="gilt"></button></div>
+      <div class="pick">
+        <h3>Pick a gadget</h3>
+        <p>Four programs, ready to install. Each one makes the board a different thing.</p>
+        <nav class="steps" id="steps" aria-label="Gadgets"></nav>
+        <div class="gadget" id="gadget">
+          <div class="meet">
+            <div><h4 id="title" tabindex="-1"></h4><p id="say"></p><p class="who" id="why"></p></div>
+            <div id="picture"></div>
+          </div>
+          <button type="button" id="install" class="gilt">Install <span>(enchant)</span></button>
+          <p class="note" id="notHere" hidden>To install it, open this page on a laptop, in Chrome or Edge.</p>
+          <div class="wick" id="wick" role="progressbar" aria-label="Installing" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+          <p class="note" id="status" role="status"></p>
+          <div class="win paper" id="win" role="status" hidden><div id="seal"></div><p><b id="winPoints"></b> <span id="winText"></span></p></div>
+          <h5>Try it</h5>
+          <ol role="list" class="do" id="try"></ol>
+          <div class="help" id="help"></div>
+          <div class="goal paper"><h5>Put it in something</h5><p id="put"></p></div>
+          <button type="button" id="next" class="ghost"></button>
         </div>
-        <div class="console"><p class="label">Serial output <span>(what the board says back)</span></p><pre id="out" tabindex="0"></pre></div>
-        <details class="history"><summary>Version history <span>(spellbook)</span></summary><ol id="versions"></ol></details>
+
+        <details class="stuck">
+          <summary>Something's not working</summary>
+          <dl>
+            <div><dt>The list is empty</dt><dd>Try another USB cable. Some only carry power.</dd></div>
+            <div><dt>The board isn't answering</dt><dd>Unplug it. Hold the B button down while you plug it back in, then let go. Press Install again.</dd></div>
+            <div><dt>Installed, but nothing happens</dt><dd>Press R once. Or unplug it and plug it back in.</dd></div>
+            <div><dt>It feels touches that aren't there</dt><dd>Unplug it, take your hands off everything, and plug it back in. It learns what "nobody's touching me" feels like each time it starts.</dd></div>
+            <div><dt>The light is doing something odd</dt><dd>Breathing slowly means it's waiting for your phone. Faint and steady means your phone is connected. Fast blinking that never stops means something failed, so press R.</dd></div>
+            <div><dt>Nothing works on a school laptop</dt><dd>Some schools block this. Use one from home.</dd></div>
+          </dl>
+          <label class="tick"><input type="checkbox" id="wipe"><span>Wipe the board first. This also erases a knock or a message you saved on it.</span></label>
+        </details>
       </div>
+    </div>
+  </section>
+
+  <section class="build" id="build">
+    <div class="ledger">
+      <h2>Quest 2: put it in something</h2>
+      <p class="score"><b id="points2">0</b> of 1,000 points</p>
+    </div>
+    <div class="make">
+      <div>
+        <h3>Make it real</h3>
+        <p>On the desk it's a circuit board. In a cuff or a locket it's a prop that works. No soldering. Clips, foil, tape and felt. Tick each one when you've done it, 250 points each.</p>
+        <div id="workbench"></div>
+        <p class="warn">Clips go on the left side, D0 to D5. Keep them off 5V, GND and 3V3. If metal joins two of those three, it can kill the board.</p>
+      </div>
+      <ol role="list" id="builds"></ol>
     </div>
   </section>
 
@@ -75,30 +115,27 @@
     <h2 class="big">The semester</h2>
     <p>Seven quests, one tower each, 10,000 points. A window lights for everything you finish. Getting it wrong costs nothing.</p>
     <p class="score"><b id="total">0</b> of 10,000 points so far</p>
-    <div class="term"><div class="painting" id="map"></div><ol id="quests"></ol></div>
+    <div class="term"><div class="painting" id="map"></div><ol role="list" id="quests"></ol></div>
   </section>
 
   <section class="words paper">
     <h2 class="big">Say it properly</h2>
     <p>The first word is what people who do this call it. Use that one when you search, or when you ask an AI.</p>
     <dl>
-      <div><dt>Prompt</dt><dd><i>incantation</i> What you ask the AI for.</dd></div>
-      <div><dt>Program</dt><dd><i>spell</i> The code the board follows.</dd></div>
-      <div><dt>Flash</dt><dd><i>enchant</i> Install MicroPython on a board. Usually once.</dd></div>
-      <div><dt>Upload</dt><dd><i>inscribe</i> Copy your program onto the board.</dd></div>
-      <div><dt>Run</dt><dd><i>cast</i> Start the program.</dd></div>
-      <div><dt>Test</dt><dd><i>trial</i> See what it really does.</dd></div>
-      <div><dt>Debug</dt><dd><i>counter-curse</i> Find out why it's wrong and fix it.</dd></div>
-      <div><dt>Version history</dt><dd><i>spellbook</i> Every earlier copy, so you can go back.</dd></div>
-      <div><dt>Simulator</dt><dd><i>practice board</i> Software standing in for the real thing.</dd></div>
-      <div><dt>GPIO</dt><dd>General-purpose input/output: the numbered pins your code reads and switches.</dd></div>
-      <div><dt>Active low</dt><dd>Turns on when its pin is low, so 0 means on.</dd></div>
+      <div><dt>Micro&shy;controller</dt><dd>A tiny computer that runs one program for as long as it has power. Yours is an ESP32-S3, on a board called the XIAO.</dd></div>
+      <div><dt>Program</dt><dd><i>spell</i> What the board does. Also called firmware.</dd></div>
+      <div><dt>Flash</dt><dd><i>enchant</i> Put a new program on the board. The Install button does this.</dd></div>
+      <div><dt>Boot</dt><dd>Start up. Hold B while you plug it in and it waits for a new program instead of running the old one.</dd></div>
+      <div><dt>Reset</dt><dd>Start the program again from the top. That's the R button.</dd></div>
+      <div><dt>Pin</dt><dd>One of the gold pads. A program can sense things or switch things through it.</dd></div>
       <div><dt>Capacitive touch</dt><dd>Feeling a finger by the electric charge it adds. No button needed.</dd></div>
-      <div><dt>Threshold</dt><dd>The number that decides what counts as a touch. TRIGGER, in your code.</dd></div>
+      <div><dt>Test</dt><dd><i>trial</i> See what it really does.</dd></div>
+      <div><dt>Prompt</dt><dd><i>incantation</i> What you ask an AI for.</dd></div>
+      <div><dt>Debug</dt><dd><i>counter-curse</i> Find out why it's wrong and fix it.</dd></div>
     </dl>
   </section>
 </main>
-<footer><p class="motto"><i>Errorem lege.</i> Read the error.</p><p>Your code and points stay in this browser. Nothing is sent anywhere.</p><button type="button" class="link" id="replay">Watch the intro again</button></footer>
-<script type="module" src="app.js"></script>
+<footer><p class="motto"><i>Errorem lege.</i> Read the error.</p><p>Your points stay in this browser. Nothing is sent anywhere.</p><button type="button" class="link" id="replay">Watch the intro again</button></footer>
+<script type="module" src="home.js"></script>
 </body>
 </html>
