@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b060e">
+<meta name="description" content="Four short code lessons on a simulated board.">
+<title>Practice room, Thistlewick</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'><path d='M8 10H112V66C112 101 85 122 60 135 35 122 8 101 8 66Z' fill='%237d1f35' stroke='%23e2b04a' stroke-width='8'/><path d='M44 104C32 84 40 66 36 48 48 56 50 64 51 68 50 52 56 40 60 24 64 40 70 52 69 68 70 64 72 56 84 48 80 66 88 84 76 104Z' fill='%23ffd98a'/></svg>">
+<link rel="preload" href="vendor/jacquard24.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/alegreya.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="glow" aria-hidden="true"></div>
+<p id="cant" class="cant" role="alert" hidden>The practice board can't run in this window. Reload the page once. If this is still here, open the link in Safari or Chrome itself, not inside another app or a private window.</p>
+
+<header class="room">
+  <div class="scene" id="scene"></div>
+  <a href="./">Back to Thistlewick</a>
+  <h1>Practice room</h1>
+</header>
+
+<main>
+  <section class="quest" id="quest">
+    <div class="ledger">
+      <h2>Quest 3, part one: read the code</h2>
+      <p class="score"><b id="points">0</b> of 300 points</p>
+    </div>
+    <nav class="steps" id="steps" aria-label="Lessons"></nav>
+
+    <div class="lesson" id="lesson">
+      <div class="brief">
+        <h3 id="title" tabindex="-1"></h3>
+        <p class="say" id="say"></p>
+        <p class="who">Wren Thistlewick, seventh year. Has read ahead.</p>
+        <p class="goal paper" id="goal"></p>
+      </div>
+
+      <div class="edit">
+        <div class="bar"><span>main.py</span><button type="button" class="link" id="reset">Start over</button></div>
+        <div class="editor"><pre id="gutter" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Program code" aria-describedby="keys"></textarea></div>
+        <p class="keys" id="keys">Tab indents, Shift+Tab goes back. To leave the editor, press Esc, then Tab.</p>
+        <div class="actions">
+          <button type="button" id="run" class="gilt">Run <span>(cast)</span></button>
+          <button type="button" id="hint" class="ghost">Hint</button>
+        </div>
+        <p class="hint" id="hintText" hidden></p>
+      </div>
+
+      <div class="bench">
+        <svg id="board" viewBox="0 0 340 314" role="img" aria-label="Practice board, light off"></svg>
+        <button type="button" id="foil" class="foil" hidden>Hold the foil</button>
+        <p class="seen" id="seen" role="status"></p>
+        <p class="truth">The program really runs, in MicroPython. The board is a simulator: a drawing, with made-up touch numbers. Yours will be different.</p>
+      </div>
+
+      <div class="result">
+        <div class="win paper" id="win" role="status" hidden>
+          <div id="seal"></div>
+          <div><p><b id="winPts"></b> <span id="winText"></span></p><button type="button" id="next" class="gilt"></button></div>
+        </div>
+        <div class="console"><p class="label">Serial output <span>(what the board says back)</span></p><pre id="out" tabindex="0"></pre></div>
+        <details class="history"><summary>Version history <span>(spellbook)</span></summary><ol id="versions"></ol></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="words paper">
+    <h2 class="big">Say it properly</h2>
+    <p>The first word is what people who do this call it. Use that one when you search, or when you ask an AI.</p>
+    <dl>
+      <div><dt>Program</dt><dd><i>spell</i> The code the board follows.</dd></div>
+      <div><dt>Flash</dt><dd><i>enchant</i> Put a program on a board. For code like this, that's MicroPython, once.</dd></div>
+      <div><dt>Upload</dt><dd><i>inscribe</i> Copy your program onto the board.</dd></div>
+      <div><dt>Run</dt><dd><i>cast</i> Start the program.</dd></div>
+      <div><dt>Version history</dt><dd><i>spellbook</i> Every earlier copy, so you can go back.</dd></div>
+      <div><dt>Simulator</dt><dd><i>practice board</i> Software standing in for the real thing.</dd></div>
+      <div><dt>GPIO</dt><dd>General-purpose input/output: the numbered pins your code reads and switches.</dd></div>
+      <div><dt>Active low</dt><dd>Turns on when its pin is low, so 0 means on.</dd></div>
+      <div><dt>Threshold</dt><dd>The number that decides what counts as a touch. TRIGGER, in your code.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer><p class="motto"><i>Errorem lege.</i> Read the error.</p><p>Your code and points stay in this browser. Nothing is sent anywhere.</p><a class="link" href="./">Back to Thistlewick</a></footer>
+<script type="module" src="practice.js"></script>
+</body>
+</html>

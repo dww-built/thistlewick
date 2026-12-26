@@ -1,3 +1,5 @@
 micropython.mjs, micropython.wasm: @micropython/micropython-webassembly-pyscript 1.29.0-6, MIT License, https://github.com/micropython/micropython
 jacquard24.woff2: Jacquard 24, SIL Open Font License 1.1
 alegreya.woff2, alegreya-italic.woff2: Alegreya, SIL Open Font License 1.1
+installer/: esp-web-tools 10.5.2 (https://github.com/esphome/esp-web-tools) and esptool-js 0.7.1 (https://github.com/espressif/esptool-js), Apache License 2.0; pako 2.2.0, MIT and Zlib; atob-lite 2.0.0, MIT. The license texts are next to the files.
+../firmware/*.bin: contain the Arduino core for the ESP32 4.0.0, LGPL 2.1 or later (https://github.com/espressif/arduino-esp32), and ESP-IDF, Apache License 2.0 (https://github.com/espressif/esp-idf). The gadgets' own code and the build script are in firmware/ at https://github.com/dww-built/thistlewick

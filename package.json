@@ -3,10 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
-    "vendor": "cp node_modules/@micropython/micropython-webassembly-pyscript/micropython.mjs node_modules/@micropython/micropython-webassembly-pyscript/micropython.wasm docs/vendor/"
+    "vendor": "sh tools/vendor.sh",
+    "test": "node --test --test-force-exit --test-timeout=60000 test/*.test.js"
   },
   "dependencies": {
-    "@micropython/micropython-webassembly-pyscript": "1.29.0-6"
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
+    "esp-web-tools": "10.5.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }
