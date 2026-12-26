@@ -47,6 +47,7 @@ export const xiao = `<rect x="108" y="38" width="104" height="180" rx="12" fill=
   <rect x="132" y="104" width="56" height="66" rx="4" fill="#cfd1cf"/><text x="160" y="134" class="chip">ESP32</text><text x="160" y="149" class="chip">S3</text>
   <rect x="130" y="72" width="11" height="15" rx="2" fill="#e6e6e2"/><text x="135.500" y="99" class="tiny">R</text>
   <rect x="179" y="72" width="11" height="15" rx="2" fill="#e6e6e2"/><text x="184.500" y="99" class="tiny">B</text>
+  <rect x="123" y="196" width="18" height="17" rx="2" fill="#d8cfae"/><circle cx="132" cy="204.500" r="6" fill="none" stroke="#8a6a24" stroke-width="2"/><circle cx="132" cy="204.500" r="1.800" fill="#8a6a24"/><text x="164" y="208" class="tiny">antenna</text>
   <circle class="halo" cx="168" cy="79" r="62" fill="url(#led-halo)"/><rect class="led" x="164" y="75" width="8" height="8" rx="1.500"/><text x="163" y="99" class="tiny">light</text>`;
 const ledHalo = '<radialGradient id="led-halo"><stop offset="0" stop-color="#fff0b8"/><stop offset=".3" stop-color="#ffc83d" stop-opacity=".55"/><stop offset="1" stop-color="#ffa53d" stop-opacity="0"/></radialGradient>';
 
