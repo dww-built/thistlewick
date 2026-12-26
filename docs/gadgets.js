@@ -3,6 +3,7 @@ const joinWifi = name => [
   `On your phone, open the WiFi settings and join <b>${name}</b>. No password. If the phone says there's no internet, stay on it anyway.`,
   'A page opens by itself. If it doesn\'t, type <b>192.168.4.1</b> into your phone\'s browser.',
 ];
+const notListed = ['Not in the phone\'s list?', 'Check that the little antenna is pressed on, and hold the phone close. Then press R and look again.'];
 
 export const GADGETS = [
   {
@@ -28,6 +29,7 @@ export const GADGETS = [
       'Touch <b>D0</b>. The whole screen lights up.',
     ],
     help: [
+      notListed,
       ['No sound?', 'Turn silent mode off and the volume up.'],
       ['Phone keeps going dark?', 'Set it to the longest time. iPhone: Settings, Display & Brightness, Auto-Lock. Android: Settings, Display, Screen timeout.'],
     ],
@@ -44,6 +46,7 @@ export const GADGETS = [
       'Playing music instead? Hold <b>D0</b> for a second to pause it. Do it again to play.',
     ],
     help: [
+      notListed,
       ['The volume changes, but no photo?', 'The camera has to be open. If it is, look in the camera app\'s settings for what the volume buttons do.'],
       ['Won\'t pair again after a wipe?', 'Tell the phone to forget Thistlewick Remote, then pair again.'],
     ],
@@ -60,6 +63,7 @@ export const GADGETS = [
       'Press <b>Lock it again</b> and hand it to somebody.',
     ],
     help: [
+      notListed,
       ['Won\'t open?', 'Quick blinks mean wrong rhythm. Fast or slow doesn\'t matter. The gaps between the taps do.'],
       ['Forgot your knock?', 'Tick "Wipe the board first" under "Something\'s not working" and install it again.'],
     ],
