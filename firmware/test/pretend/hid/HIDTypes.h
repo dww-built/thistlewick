@@ -1,0 +1,11 @@
+#pragma once
+#define HIDINPUT(n) (0x80 | n)
+#define COLLECTION(n) (0xa0 | n)
+#define END_COLLECTION(n) (0xc0 | n)
+#define USAGE_PAGE(n) (0x04 | n)
+#define LOGICAL_MINIMUM(n) (0x14 | n)
+#define LOGICAL_MAXIMUM(n) (0x24 | n)
+#define REPORT_SIZE(n) (0x74 | n)
+#define REPORT_ID(n) (0x84 | n)
+#define REPORT_COUNT(n) (0x94 | n)
+#define USAGE(n) (0x08 | n)

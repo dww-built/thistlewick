@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phone glow</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;background:#1b060e;color:#f9ecd0;font:18px/1.5 Georgia,serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#glow{position:fixed;inset:0;opacity:.06}
+main{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:20px max(20px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom))}
+#start{margin:auto;max-width:22em;text-align:center}
+h1{font-size:44px;line-height:1.1;margin:0 0 12px;color:#ffd98a}
+p{margin:0 0 16px}
+small{display:block;font-size:15px;color:#e3c2b0}
+#hide+small{margin-top:8px}
+button{font:inherit;color:#f9ecd0;background:#4b1020;border:1px solid #a8792c;border-radius:10px;min-height:48px;padding:8px 16px}
+button:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+.go{background:#e2b04a;color:#2e0d15;border-color:#ffd98a;font-weight:bold;font-size:22px;padding:12px 44px;margin:6px 0 20px}
+.panel{background:rgba(27,6,14,.9);border:1px solid #a8792c;border-radius:14px;padding:14px 16px 16px;max-width:34em;width:100%;margin:0 auto}
+.panel h2{font-size:16px;margin:0 0 8px;color:#ffd98a}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.row button{padding:6px 14px}
+.row button[aria-pressed=true]{background:#e2b04a;color:#2e0d15;border-color:#ffd98a}
+#colors button{width:48px;padding:0;border-radius:50%;border:3px solid transparent;background-clip:padding-box}
+#colors button[aria-pressed=true]{border-color:#fff}
+#status{margin:0 0 10px;font-size:15px;color:#e3c2b0}
+#status.lost{color:#ffab96}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<main>
+  <section id="start">
+    <h1>Phone glow</h1>
+    <p>Your board made this page. There's no internet here, just the board and this phone.</p>
+    <button class="go" id="go">Start</button>
+    <small>Start also turns the sound on. No sound? Turn the volume up and silent mode off, then try 192.168.4.1 in your normal browser.</small>
+  </section>
+  <section class="panel" id="panel" hidden>
+    <p id="status" role="status"></p>
+    <h2>Color</h2>
+    <div class="row" id="colors"></div>
+    <h2>Sound</h2>
+    <div class="row" id="sounds"></div>
+    <button id="hide">Hide this</button>
+    <small id="tip">Tap the screen to bring it back.</small>
+  </section>
+</main>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var COLORS = { Gold: '#ffbe3c', Ember: '#ff4a1c', Rose: '#ff4f8b', Violet: '#9a4dff', Sea: '#1fb6ff', Moss: '#38d86b', Moon: '#ffffff' };
+var SOUNDS = { Chime: 'each touch plays the next note', Harp: 'each pin has its own note', Drum: '', Ghost: '', None: '' };
+var NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98];
+var TUNE = [0, 2, 4, 5, 4, 2, 3, 1];
+var color = 'Gold', sound = 'Chime', step = 0, level = 0.06, held = false, audio = null;
+
+function choices(box, names, isOn, pick, dress) {
+  Object.keys(names).forEach(function (name) {
+    var b = document.createElement('button');
+    dress(b, name);
+    b.setAttribute('aria-pressed', isOn(name));
+    b.onclick = function () { pick(name); [].forEach.call(box.children, function (c) { c.setAttribute('aria-pressed', c === b); }); touched(0); };
+    box.appendChild(b);
+  });
+}
+choices($('colors'), Object.assign({}, COLORS, { Change: '' }), function (n) { return n === color; }, function (n) { color = n; }, function (b, n) {
+  b.setAttribute('aria-label', n === 'Change' ? 'A new color each touch' : n);
+  b.title = b.getAttribute('aria-label');
+  b.style.backgroundImage = n === 'Change' ? 'conic-gradient(' + Object.keys(COLORS).map(function (k) { return COLORS[k]; }).join() + ')' : 'none';
+  if (COLORS[n]) b.style.backgroundColor = COLORS[n];
+});
+choices($('sounds'), SOUNDS, function (n) { return n === sound; }, function (n) { sound = n; }, function (b, n) { b.textContent = n; b.title = SOUNDS[n]; });
+
+// ---- sound, made from scratch: a few waves that fade out
+function wave(type, from, to, loud, seconds, rise) {
+  var t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(from, t);
+  if (to !== from) o.frequency.exponentialRampToValueAtTime(to, t + seconds * 0.6);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(loud, t + rise);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  o.connect(g); g.connect(audio.destination);
+  o.start(t); o.stop(t + seconds);
+}
+function play(pin) {
+  if (!audio || sound === 'None') return;
+  var note = NOTES[sound === 'Harp' ? pin : TUNE[step++ % TUNE.length]];
+  if (sound === 'Chime') { wave('sine', note, note, 0.35, 2.4, 0.005); wave('sine', note * 2.76, note * 2.76, 0.12, 1.2, 0.005); wave('sine', note * 5.4, note * 5.4, 0.05, 0.6, 0.005); }
+  if (sound === 'Harp') { wave('triangle', note / 2, note / 2, 0.5, 1.6, 0.004); wave('sine', note, note, 0.15, 0.8, 0.004); }
+  if (sound === 'Drum') wave('sine', note / 3, note / 12, 0.9, 0.4, 0.004);
+  if (sound === 'Ghost') { wave('triangle', note / 2, note / 2.6, 0.35, 2.6, 0.5); wave('sine', note / 1.97, note / 2.5, 0.25, 2.6, 0.7); }
+}
+
+// ---- light: full on a touch, then it fades back to a faint glow
+var names = Object.keys(COLORS), turn = 0;
+function touched(pin) {
+  $('glow').style.background = COLORS[color] || COLORS[names[turn++ % names.length]];
+  level = 1;
+  play(pin);
+}
+var before = 0;
+function draw(now) {
+  var seconds = Math.min(0.1, (now - before) / 1000); before = now;
+  if (!held) level += (0.06 - level) * Math.min(1, seconds / 0.9);
+  $('glow').style.opacity = level.toFixed(3);
+  requestAnimationFrame(draw);
+}
+
+// ---- ask the board, over and over, how many touches each pin has had
+function ask(path) {
+  var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 2500);
+  return fetch(path, { cache: 'no-store', signal: stop.signal }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .finally(function () { clearTimeout(timer); });
+}
+var last = null;
+function status(ok) { $('status').textContent = ok ? 'Connected. Touch a pin or the foil.' : 'Lost the board. Is it plugged in, and is this phone still on its WiFi? Still trying.'; $('status').className = ok ? '' : 'lost'; }
+function listen() {
+  ask('/touches').then(function (now) {
+    status(true);
+    if (last) now.touches.forEach(function (n, pin) { if (n > last[pin]) touched(pin); });
+    last = now.touches; held = now.held;
+    setTimeout(listen, 30);
+  }).catch(function () { held = false; status(false); setTimeout(listen, 700); });
+}
+
+$('go').onclick = function () {
+  var Audio = window.AudioContext || window.webkitAudioContext;
+  try { audio = new Audio(); audio.resume(); } catch (e) { audio = null; }
+  $('start').hidden = true; $('panel').hidden = false;
+  requestAnimationFrame(draw); touched(0); listen();
+};
+$('hide').onclick = function (e) { e.stopPropagation(); $('panel').hidden = true; };
+document.body.onclick = function () { if ($('start').hidden) $('panel').hidden = false; };
+</script>
+</body>
+</html>
