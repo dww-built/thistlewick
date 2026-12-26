@@ -16,6 +16,7 @@ test('every gadget has a picture, and a program that calls itself by the same na
     const program = file(`docs/firmware/${id}.bin`);
     assert.equal(program[0], 0xe9, `${id}.bin starts like an ESP32 program`);
     assert.ok(program.includes(title), `${id}.bin says "${title}"`);
+    assert.doesNotMatch(program.toString('latin1'), /\/(Users|home)\//, `${id}.bin has no folder names from the computer that built it`);
   }
 });
 

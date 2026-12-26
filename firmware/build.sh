@@ -10,7 +10,9 @@ mkdir -p "$OUT" build
 ./pages.sh
 
 build() {
+  # The prefix map keeps this computer's folder names out of the finished programs.
   arduino-cli compile --no-color --warnings all --fqbn "$BOARD" --libraries libraries \
+    --build-property "compiler.cpp.extra_flags=-ffile-prefix-map=$PWD=firmware" \
     --build-path "build/$1" "$1" > "build/$1.log" 2>&1 || { cat "build/$1.log"; echo "$1: BUILD FAILED"; return 1; }
   cp "build/$1/$1.ino.bin" "$OUT/$1.bin"
   echo "$1: $(grep -c 'warning:' "build/$1.log" || true) warnings, $(wc -c < "$OUT/$1.bin" | tr -d ' ') bytes"
